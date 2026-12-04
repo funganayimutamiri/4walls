@@ -2,33 +2,18 @@ import { SWATCHES } from "../catalog";
 import { h, svg } from "../dom";
 import { getState, update } from "../state";
 import type {
-  Appearance, Avatar, BodyType, EyeColor, EyeShape, Eyewear, FaceShape,
-  FacialHair, Freckles, HairStyle, Headwear, Height, Hobby, MouthShape,
-  NoseShape, OutfitStyle, PersonalityTrait,
+  Appearance, Avatar, EyeShape, Eyewear, FaceShape, FacialHair, Freckles,
+  HairStyle, Headwear, Hobby, MouthShape, NoseShape, OutfitStyle, PersonalityTrait,
 } from "../types";
+import {
+  BODIES, EYES, EYE_HEX, EYE_SHAPES, EYEWEARS, FACES, FACIAL_HAIRS, FRECKLES,
+  HAIRS, HEADWEARS, HEIGHTS, MOUTH_SHAPES, NOSE_SHAPES, OUTFITS,
+} from "../world/appearance-options";
 
 // ---------- option lists ----------
 
-const HAIRS: HairStyle[] = ["short","long","curly","buzz","bun","wavy","pixie","ponytail","mohawk","afro","sidepart","updo"];
-const EYES: EyeColor[] = ["brown","blue","green","hazel","violet","amber","gray"];
-const EYE_SHAPES: EyeShape[] = ["almond","round","narrow","upturned","downturned"];
-const FACES: FaceShape[] = ["round","oval","angular","heart","square"];
-const BODIES: BodyType[] = ["slim","average","stocky"];
-const HEIGHTS: Height[] = ["short","average","tall"];
-const OUTFITS: OutfitStyle[] = ["casual","formal","cozy","sporty","fancy"];
-const FACIAL_HAIRS: FacialHair[] = ["none","stubble","mustache","goatee","beard","fullbeard"];
-const EYEWEARS: Eyewear[] = ["none","round","square","sunglasses","monocle","cateye"];
-const HEADWEARS: Headwear[] = ["none","beanie","cap","beret","flower","headband","sunhat"];
-const FRECKLES: Freckles[] = ["none","light","heavy"];
-const NOSE_SHAPES: NoseShape[] = ["small","medium","wide","pointed","button"];
-const MOUTH_SHAPES: MouthShape[] = ["auto","smile","open","flat","pout","smirk"];
 const TRAITS: PersonalityTrait[] = ["playful","ambitious","lazy","romantic","creative","introvert","extrovert"];
 const HOBBIES: Hobby[] = ["gaming","cooking","sports","reading","gardening","music","art"];
-
-const EYE_HEX: Record<EyeColor, string> = {
-  brown: "#5b3a26", blue: "#5b8cc7", green: "#6ba36b",
-  hazel: "#a07a3c", violet: "#8b6fa6", amber: "#c9881d", gray: "#8b8b95",
-};
 
 type Tab = "face" | "hair" | "eyes" | "extras" | "style" | "personality";
 const TABS: { id: Tab; label: string }[] = [

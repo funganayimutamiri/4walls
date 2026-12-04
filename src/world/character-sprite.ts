@@ -1,14 +1,14 @@
-// Builds a small Sims-style character sprite from an Avatar's appearance.
+// Builds a small character sprite from an Appearance.
 // Returns an SVG string designed for a 64×120 footprint, intended to be
 // drawn at the bottom-centre of a tile (anchored at feet).
 
-import type { Appearance, Avatar, Facing } from "../types";
+import type { Appearance, Facing } from "../types";
+import { EYE_HEX } from "./appearance-options";
 
 const W = 64;
 const H = 120;
 
-export function characterSprite(av: Avatar, facing: Facing, walking: boolean): string {
-  const a = av.appearance;
+export function characterSprite(a: Appearance, facing: Facing, walking: boolean): string {
   const skin = a.skin;
   const skinDark = shade(skin, -22);
   const hair = a.hairColor;
@@ -21,7 +21,7 @@ export function characterSprite(av: Avatar, facing: Facing, walking: boolean): s
   const stepA = walking ? 2 : 0;
   const stepB = walking ? -2 : 0;
 
-  const eyeColor = eyeHex(a.eyes);
+  const eyeColor = EYE_HEX[a.eyes];
   const lipColor = a.lipColor;
 
   // Hair tuft variation per style — kept simple but distinct enough to read.
@@ -67,9 +67,9 @@ export function characterSprite(av: Avatar, facing: Facing, walking: boolean): s
         <!-- mouth -->
         <path d="M ${W/2 - 4} ${H - 72} Q ${W/2} ${H - 69} ${W/2 + 4} ${H - 72}"
               stroke="${lipColor}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        ${facialHairFront(av.appearance, W/2, H - 72)}
-        ${eyewearFront(av.appearance, W/2, eyeY + (H - 116), eyeSpacing)}
-        ${headwearFront(av.appearance, W/2, H - 96, hair)}
+        ${facialHairFront(a, W/2, H - 72)}
+        ${eyewearFront(a, W/2, eyeY + (H - 116), eyeSpacing)}
+        ${headwearFront(a, W/2, H - 96, hair)}
       </g>
     </g>
   </svg>`;
@@ -200,13 +200,6 @@ function headwearFront(a: Appearance, cx: number, top: number, hair: string): st
   }
 }
 
-function eyeHex(c: Appearance["eyes"]): string {
-  return ({
-    brown: "#5b3a26", blue: "#5b8cc7", green: "#6ba36b",
-    hazel: "#a07a3c", violet: "#8b6fa6", amber: "#c9881d", gray: "#8b8b95",
-  })[c];
-}
-
 function shade(hex: string, n: number): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex);
   if (!m) return hex;
@@ -217,11 +210,11 @@ function shade(hex: string, n: number): string {
   return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, "0")}`;
 }
 
-export function characterCacheKey(av: Avatar, facing: Facing, walking: boolean): string {
-  // Include every appearance field that affects the sprite.
-  const a = av.appearance;
+// Every appearance field the sprite reads. Two people who look the same share
+// one cached image.
+export function characterCacheKey(a: Appearance, facing: Facing, walking: boolean): string {
   return [
-    av.id, facing, walking ? "w" : "i",
+    "char", facing, walking ? "w" : "i",
     a.skin, a.hairColor, a.hair, a.eyes, a.outfitColor,
     a.facialHair, a.eyewear, a.headwear, a.lipColor,
   ].join("|");

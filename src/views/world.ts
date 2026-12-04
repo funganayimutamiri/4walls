@@ -893,8 +893,8 @@ function drawCharacter(
 ): void {
   const anchor = spriteAnchor(c.renderX, c.renderY, o);
   const walking = c.path.length > 0;
-  const key = characterCacheKey(av, c.facing, walking);
-  const img = getSprite(key, characterSprite(av, c.facing, walking));
+  const key = characterCacheKey(av.appearance, c.facing, walking);
+  const img = getSprite(key, characterSprite(av.appearance, c.facing, walking));
 
   const tNow = performance.now() / 200;
   const bob = walking ? Math.sin(tNow * 4) * 1 : Math.sin(tNow) * 0.6;
