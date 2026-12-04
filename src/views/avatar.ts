@@ -388,7 +388,8 @@ function renderAvatarSvg(av: Avatar, key: string): SVGElement {
   const skinGradId = `skin-${key}`;
   const lipGradId = `lip-${key}`;
 
-  return svg("svg", { viewBox: "0 0 200 280", width: "100%", height: "auto" }, [
+  // Height comes from CSS (.avatar-stage svg); "auto" isn't a valid SVG attribute.
+  return svg("svg", { viewBox: "0 0 200 280", width: "100%" }, [
     // gradient defs
     svg("defs", {}, [
       svg("radialGradient", { id: skinGradId, cx: "0.4", cy: "0.35", r: "0.75" }, [
