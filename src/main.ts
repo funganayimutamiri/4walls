@@ -1,6 +1,7 @@
 import { clear, h } from "./dom";
 import { renderTicTacToe } from "./games/tictactoe";
-import { startClock, togglePause } from "./sim";
+import { renderClubView } from "./club/view";
+import { setClockSuspended, startClock, togglePause } from "./sim";
 import { formatClock, getState, resetGame, subscribe } from "./state";
 import type { GameState, StatKey } from "./types";
 import { renderActivitiesView } from "./views/activities";
@@ -9,7 +10,7 @@ import { renderHomeView } from "./views/home";
 import { renderRelationshipView } from "./views/relationship";
 import { renderWorldView } from "./views/world";
 
-type Tab = "world" | "home" | "avatar" | "activities" | "relationship" | "play";
+type Tab = "world" | "home" | "avatar" | "activities" | "relationship" | "play" | "club";
 
 let activeTab: Tab = "world";
 let lastSavedAt = Date.now();
@@ -17,6 +18,7 @@ let lastSavedAt = Date.now();
 const root = document.getElementById("app")!;
 
 function render(state: GameState): void {
+  setClockSuspended(activeTab === "club");
   clear(root);
   root.appendChild(renderHud(state));
   root.appendChild(renderStatsPanel(state));
@@ -31,6 +33,7 @@ function render(state: GameState): void {
     case "activities":   renderActivitiesView(view); break;
     case "relationship": renderRelationshipView(view); break;
     case "play":         renderTicTacToe(view); break;
+    case "club":         renderClubView(view); break;
   }
 
   root.appendChild(renderLogPanel(state));
@@ -44,6 +47,7 @@ function renderHud(s: GameState): HTMLElement {
     { id: "avatar", label: "Avatars" },
     { id: "play", label: "Play" },
     { id: "relationship", label: "Relationship" },
+    { id: "club", label: "Club" },
   ];
 
   return h("div", { class: "panel hud" }, [

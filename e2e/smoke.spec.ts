@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const TABS = ["World", "Activities", "Build", "Avatars", "Play", "Relationship"];
+const TABS = ["World", "Activities", "Build", "Avatars", "Play", "Relationship", "Club"];
 
 // Collects console errors and uncaught exceptions; tests assert it stays empty.
 function watchErrors(page: Page): string[] {
@@ -74,5 +74,51 @@ test("an old-format save still loads", async ({ page }) => {
     await openTab(page, label);
     await page.waitForTimeout(300);
   }
+  expect(errors).toEqual([]);
+});
+
+test("club tab shows the venue, pans, zooms and pauses the home clock", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/");
+  await openTab(page, "Club");
+
+  const canvas = page.locator("canvas.club-canvas");
+  await expect(canvas).toHaveAttribute("data-ready", "1");
+  await expect(canvas).toHaveAttribute("data-camera", /,/);
+  const box = (await canvas.boundingBox())!;
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+
+  // Drag pans the camera.
+  const start = await canvas.getAttribute("data-camera");
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx + 120, cy + 60, { steps: 6 });
+  await page.mouse.up();
+  const panned = await canvas.getAttribute("data-camera");
+  expect(panned).not.toBe(start);
+
+  // Wheel zooms in.
+  const zoomOf = (cam: string | null): number => Number(cam!.split(",")[2]);
+  await page.mouse.wheel(0, -400);
+  await expect.poll(async () => zoomOf(await canvas.getAttribute("data-camera")))
+    .toBeGreaterThan(zoomOf(panned));
+
+  // Fit puts it back.
+  await page.getByRole("button", { name: "Fit" }).click();
+  await expect(canvas).toHaveAttribute("data-camera", start!);
+
+  await page.waitForTimeout(300); // let the static layer settle
+  await page.screenshot({ path: test.info().outputPath("club.png") });
+
+  // The home clock is suspended while at the club…
+  const clock = page.locator(".hud .clock");
+  const before = await clock.textContent();
+  await page.waitForTimeout(3500);
+  await expect(clock).toHaveText(before!);
+
+  // …and runs again back home.
+  await openTab(page, "World");
+  await expect(clock).not.toHaveText(before!, { timeout: 5000 });
+
   expect(errors).toEqual([]);
 });

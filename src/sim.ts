@@ -11,11 +11,20 @@ let timer: number | null = null;
 const BASE_TICK_MS = 1500;
 let currentSpeed: SpeedMultiplier = 1;
 
+// Set while a view that runs its own time is open (the Club). Not saved: it only
+// stops home hours ticking, so GameState, the save and the Pause button are
+// untouched, and the app isn't rebuilt every 1.5 s underneath the club.
+let suspended = false;
+
+export function setClockSuspended(flag: boolean): void {
+  suspended = flag;
+}
+
 function scheduleTick(): void {
   if (timer !== null) clearInterval(timer);
   const interval = BASE_TICK_MS / currentSpeed;
   timer = window.setInterval(() => {
-    if (getState().time.paused) return;
+    if (suspended || getState().time.paused) return;
     advanceHour();
   }, interval);
 }
