@@ -1,7 +1,8 @@
 # 4walls
 
-A small life sim in strict TypeScript and Canvas 2D, with no UI framework and
-no runtime dependencies. Everything, characters included, is drawn in code.
+A small life sim about a couple sharing a home, in strict TypeScript and
+Canvas 2D, with no UI framework and no runtime dependencies. Everything,
+characters included, is drawn in code.
 
 The **Club** tab is the start of Club Night: a virtual amapiano dance floor for
 rehearsing DJ sets against a simulated crowd. See
@@ -50,3 +51,7 @@ CHROME_PATH="/path/to/chrome" pnpm test:e2e
   `purity.test.ts` enforces it.
 - Same seed, same set, same inputs → same event log.
 - Club state stays out of `GameState` and the home save.
+
+## License
+
+[MIT](LICENSE).

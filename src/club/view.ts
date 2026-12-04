@@ -1,5 +1,5 @@
 // The Club tab: the venue on the iso engine with camera pan and zoom, and
-// Alex in the DJ booth. The crowd sim plugs in here next.
+// the player's avatar in the DJ booth. The crowd sim plugs in here next.
 //
 // main.ts rebuilds the whole app on every GameState update, so everything that
 // must survive a rebuild (camera, static layer, the rAF loop) lives at module
@@ -20,7 +20,7 @@ import { presetVenue, type ZoneId } from "./sim/venue";
 const venue = presetVenue();
 const bounds = venueBounds(venue);
 
-// Alex nods along at a typical amapiano tempo until real sets arrive.
+// The DJ nods along at a typical amapiano tempo until real sets arrive.
 const IDLE_BPM = 112;
 // Cap the static layer's resolution: at zoom 2 on a retina screen it would
 // otherwise be ~175 MB. Zoomed right in, the flat floor just softens slightly.
@@ -91,7 +91,7 @@ function legend(): HTMLElement {
 
 // ---------- sprites ----------
 
-// Decode Alex's sprite before drawing it so it never flashes blank. Re-runs
+// Decode the DJ's sprite before drawing it so it never flashes blank. Re-runs
 // when the player's look changes in the Avatars tab.
 function prewarm(): void {
   const a = getState().player.appearance;

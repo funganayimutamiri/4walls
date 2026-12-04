@@ -26,7 +26,7 @@ export interface Venue {
   zoneAt: (ZoneId | null)[][];     // [y][x]; null on fixtures
   fixtureAt: (Fixture | null)[][]; // [y][x]; null on open floor
   zones: Record<ZoneId, Zone>;
-  djSpot: Tile;                    // where the DJ stands
+  djSpot: Tile;                    // where the DJ (the player) stands
 }
 
 interface Cell {
