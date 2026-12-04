@@ -11,7 +11,11 @@ import type {
 } from "../types";
 import { characterCacheKey, characterSprite } from "../world/character-sprite";
 import {
-  TILE_H, TILE_W, defaultOrigin, spriteAnchor, tileDiamond,
+  drawDepthSorted, drawNameTag, drawThoughtBubble, drawWallQuad, facingFrom, fillPolygon,
+  type Drawable,
+} from "../world/draw";
+import {
+  TILE_H, TILE_W, defaultOrigin, spriteAnchor, tileDiamond, tileToScreen,
   type IsoOrigin,
 } from "../world/iso";
 import {
@@ -360,12 +364,6 @@ function advanceCharacter(c: CharRuntime, dt: number): void {
     c.renderY += (dy / dist) * stepLen;
     c.facing = facingFrom(dx, dy, c.facing);
   }
-}
-
-function facingFrom(dx: number, dy: number, fallback: Facing): Facing {
-  if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) return fallback;
-  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? "e" : "w";
-  return dy > 0 ? "s" : "n";
 }
 
 function persistPosition(): void {
@@ -783,8 +781,8 @@ function drawWalls(
 
   // North-west wall (x = -1, runs along y axis)
   for (let y = 0; y < s.home.height; y++) {
-    const top = tileToScreenLocal(0, y, o);
-    const left = tileToScreenLocal(0, y + 1, o);
+    const top = tileToScreen(0, y, o);
+    const left = tileToScreen(0, y + 1, o);
     drawWallQuad(ctx, [
       { x: top.sx - TILE_W / 2, y: top.sy + TILE_H / 2 - wallH },
       { x: top.sx, y: top.sy - wallH },
@@ -794,7 +792,7 @@ function drawWalls(
   }
   // North-east wall (y = -1, runs along x axis)
   for (let x = 0; x < s.home.width; x++) {
-    const top = tileToScreenLocal(x, 0, o);
+    const top = tileToScreen(x, 0, o);
     drawWallQuad(ctx, [
       { x: top.sx, y: top.sy - wallH },
       { x: top.sx + TILE_W / 2, y: top.sy + TILE_H / 2 - wallH },
@@ -804,27 +802,6 @@ function drawWalls(
   }
 }
 
-function tileToScreenLocal(x: number, y: number, o: IsoOrigin): { sx: number; sy: number } {
-  return {
-    sx: o.ox + (x - y) * (TILE_W / 2),
-    sy: o.oy + (x + y) * (TILE_H / 2),
-  };
-}
-
-function drawWallQuad(
-  ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[], color: string,
-): void {
-  ctx.beginPath();
-  ctx.moveTo(pts[0]!.x, pts[0]!.y);
-  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i]!.x, pts[i]!.y);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.strokeStyle = "rgba(0,0,0,0.15)";
-  ctx.lineWidth = 1;
-  ctx.stroke();
-}
-
 function drawFloor(
   ctx: CanvasRenderingContext2D, o: IsoOrigin, s: GameState,
   tint: ReturnType<typeof dayTint>,
@@ -832,38 +809,20 @@ function drawFloor(
   for (let y = 0; y < s.home.height; y++) {
     for (let x = 0; x < s.home.width; x++) {
       const pts = tileDiamond(x, y, o);
-      ctx.beginPath();
-      ctx.moveTo(pts[0]!.x, pts[0]!.y);
-      ctx.lineTo(pts[1]!.x, pts[1]!.y);
-      ctx.lineTo(pts[2]!.x, pts[2]!.y);
-      ctx.lineTo(pts[3]!.x, pts[3]!.y);
-      ctx.closePath();
-      ctx.fillStyle = (x + y) % 2 === 0 ? tint.floor : tint.floorAlt;
-      ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,0.08)";
-      ctx.lineWidth = 0.5;
-      ctx.stroke();
+      fillPolygon(ctx, pts, (x + y) % 2 === 0 ? tint.floor : tint.floorAlt, "rgba(0,0,0,0.08)", 0.5);
     }
   }
 }
 
 function drawHover(ctx: CanvasRenderingContext2D, o: IsoOrigin): void {
   if (!hoverTile) return;
-  const pts = tileDiamond(hoverTile.x, hoverTile.y, o);
-  ctx.beginPath();
-  ctx.moveTo(pts[0]!.x, pts[0]!.y);
-  ctx.lineTo(pts[1]!.x, pts[1]!.y);
-  ctx.lineTo(pts[2]!.x, pts[2]!.y);
-  ctx.lineTo(pts[3]!.x, pts[3]!.y);
-  ctx.closePath();
-  ctx.fillStyle = hoverItem ? "rgba(214,200,120,0.45)" : "rgba(255,255,255,0.25)";
-  ctx.fill();
-  ctx.strokeStyle = hoverItem ? "rgba(255,220,100,0.8)" : "rgba(255,255,255,0.6)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  fillPolygon(
+    ctx, tileDiamond(hoverTile.x, hoverTile.y, o),
+    hoverItem ? "rgba(214,200,120,0.45)" : "rgba(255,255,255,0.25)",
+    hoverItem ? "rgba(255,220,100,0.8)" : "rgba(255,255,255,0.6)",
+    1.5,
+  );
 }
-
-interface Drawable { depth: number; draw: () => void; }
 
 function drawSorted(
   ctx: CanvasRenderingContext2D, o: IsoOrigin, s: GameState,
@@ -889,8 +848,7 @@ function drawSorted(
     });
   }
 
-  list.sort((a, b) => a.depth - b.depth);
-  for (const d of list) d.draw();
+  drawDepthSorted(list);
 
   if (tint.overlay !== "rgba(255,255,255,0.0)") {
     ctx.fillStyle = tint.overlay;
@@ -973,15 +931,7 @@ function drawCharacter(
     }
   }
 
-  // Name tag
-  ctx.font = "bold 11px ui-rounded, system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(0,0,0,0.6)";
-  const nameY = anchor.sy + 4;
-  const w = ctx.measureText(av.name).width + 10;
-  ctx.fillRect(anchor.sx - w / 2, nameY - 11, w, 14);
-  ctx.fillStyle = "white";
-  ctx.fillText(av.name, anchor.sx, nameY);
+  drawNameTag(ctx, anchor.sx, anchor.sy + 4, av.name);
 
   ctx.restore();
 }
@@ -1013,27 +963,6 @@ function drawPlumbob(ctx: CanvasRenderingContext2D, x: number, y: number, mood: 
   ctx.closePath();
   ctx.fillStyle = "rgba(255,255,255,0.45)";
   ctx.fill();
-  ctx.restore();
-}
-
-function drawThoughtBubble(ctx: CanvasRenderingContext2D, x: number, y: number, emoji: string): void {
-  ctx.save();
-  ctx.fillStyle = "rgba(255,255,255,0.95)";
-  ctx.strokeStyle = "rgba(0,0,0,0.18)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.ellipse(x, y, 14, 12, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(x - 12, y + 8, 3, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.font = "16px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#000";
-  ctx.fillText(emoji, x, y + 1);
   ctx.restore();
 }
 
