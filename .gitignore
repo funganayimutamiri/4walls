@@ -5,3 +5,7 @@ dist
 .vite
 test-results
 playwright-report
+
+# Local-only planning notes
+docs/club-night/
+docs/superpowers/

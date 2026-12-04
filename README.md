@@ -5,8 +5,7 @@ Canvas 2D, with no UI framework and no runtime dependencies. Everything,
 characters included, is drawn in code.
 
 The **Club** tab is the start of Club Night: a virtual amapiano dance floor for
-rehearsing DJ sets against a simulated crowd. See
-[`docs/club-night/spec.md`](docs/club-night/spec.md).
+rehearsing DJ sets against a simulated crowd.
 
 ## Run
 
@@ -43,7 +42,6 @@ CHROME_PATH="/path/to/chrome" pnpm test:e2e
 | `src/club/sim/` | Club sim: pure TypeScript, no DOM, seeded RNG only |
 | `src/club/` | Club tab: camera, rendering, view |
 | `e2e/` | Playwright tests |
-| `docs/` | Specs and plans |
 
 ## Rules for the club sim
 
